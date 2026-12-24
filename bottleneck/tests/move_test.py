@@ -239,3 +239,16 @@ def test_move_mean_window_1():
         "unchanged, but got differences. This is issue #437."
     )
     assert_equal(b, a, err_msg)
+
+
+@pytest.mark.parametrize("func", (bn.move_argmin, bn.move_argmax))
+@pytest.mark.parametrize("offset", (2**53, -(2**53) - 5, 2**63 - 6, -(2**63)))
+def test_move_arg_large_int64(func, offset):
+    """Test that int64 values too large for float64 are compared exactly."""
+    small = np.array([[3, 1, 2, 0, 1, 5], [0, 4, 5, 3, 3, 1]], dtype=np.int64)
+    large = small + offset
+    for axis in (0, 1):
+        for window in range(1, small.shape[axis] + 1):
+            actual = func(large, window, min_count=1, axis=axis)
+            desired = func(small, window, min_count=1, axis=axis)
+            assert_equal(actual, desired)

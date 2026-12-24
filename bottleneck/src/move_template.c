@@ -54,9 +54,16 @@
 /* used by move_min and move_max */
 struct _pairs {
     double value;
-    int death;
+    Py_ssize_t death;
 };
 typedef struct _pairs pairs;
+
+/* double cannot represent every int64, so integer input needs its own pairs */
+struct _int_pairs {
+    npy_int64 value;
+    Py_ssize_t death;
+};
+typedef struct _int_pairs int_pairs;
 
 /* function pointer for functions passed to mover */
 typedef PyObject *(*move_t)(PyArrayObject *, int, int, int, int);
@@ -511,10 +518,10 @@ MOVE(NAME, DTYPE0) {
 MOVE(NAME, DTYPE0) {
     npy_DTYPE0 ai;
     npy_DTYPE1 yi_tmp;
-    pairs *extreme_pair;
-    pairs *end;
-    pairs *last;
-    pairs *ring = (pairs *)malloc(window * sizeof(pairs));
+    int_pairs *extreme_pair;
+    int_pairs *end;
+    int_pairs *last;
+    int_pairs *ring = (int_pairs *)malloc(window * sizeof(int_pairs));
     INIT(NPY_DTYPE1)
     BN_BEGIN_ALLOW_THREADS
     WHILE {
